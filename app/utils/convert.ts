@@ -1,3 +1,17 @@
+// Work on opening tags only. Quoted values can contain ">" or examples of
+// handlers, so consume them intact before looking for an attribute name.
+function convertInlineEvents(template: string): string {
+  const tagOrComment = /<!--[\s\S]*?-->|<[a-z](?:[^"'<>]|"[^"]*"|'[^']*')*>/gi;
+  const valueOrEvent = /"[^"]*"|'[^']*'|(\s)on(click|change|submit|input|mouseover|mouseout)(?=\s*=)/gi;
+
+  return template.replace(tagOrComment, (tag) => {
+    if (tag.startsWith("<!--")) return tag;
+    return tag.replace(valueOrEvent, (match, space, event) =>
+      event ? space + "@" + event.toLowerCase() : match
+    );
+  });
+}
+
 export default (htmlCode: string, apiStyle: "composition" | "options") => {
   if (!htmlCode.trim()) return "";
 
@@ -42,7 +56,7 @@ export default (htmlCode: string, apiStyle: "composition" | "options") => {
     template = template.replace(/<link[^>]*\/?>/gi, "");
     template = template.replace(/<title[^>]*>[\s\S]*?<\/title>/gi, "");
 
-    template = template.trim();
+    template = convertInlineEvents(template.trim());
     template = template.replace(/\n\s*\n\s*\n/g, "\n\n");
 
     if (!template) return "<!-- No valid template content found -->";

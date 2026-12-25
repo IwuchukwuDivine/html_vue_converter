@@ -38,6 +38,30 @@ describe("HTML to Vue Converter", () => {
     });
   });
 
+  describe("Inline event handlers", () => {
+    for (const style of ["composition", "options"] as const) {
+      it(`converts the six supported events for ${style}`, () => {
+        const input = `<form onsubmit="save()">
+          <button ONCLICK="count++" onmouseover='enter()' onmouseout='leave()'>Go</button>
+          <input onchange="sync()" oninput="check(value > 0)">
+        </form>`;
+        const output = convert(input, style);
+        expect(output).toContain('<form @submit="save()">');
+        expect(output).toContain(`<button @click="count++" @mouseover='enter()' @mouseout='leave()'>`);
+        expect(output).toContain('<input @change="sync()" @input="check(value > 0)">');
+      });
+    }
+
+    it("leaves comments, text, quoted values and unrelated attributes alone", () => {
+      const input = `<!-- <a onclick="ignore()"> -->
+        <div data-onclick="x" title='example onclick="demo()"' @click="existing()" onfocus="focus()">
+          Text onclick="example()"
+        </div>`;
+      const output = convert(input, "composition");
+      for (const line of input.split("\n")) expect(output).toContain(line.trim());
+    });
+  });
+
   describe("Composition API - Template Conversion", () => {
     it("should convert basic HTML to Vue template", () => {
       const html = readTestFile("basic.html");
