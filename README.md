@@ -125,7 +125,7 @@ console.log(vueComponentComposition);
   <div class="app-wrapper">
     <div class="container">
       <h1>Counter: <span id="count">0</span></h1>
-      <button onclick="increment()">+</button>
+      <button @click="increment()">+</button>
     </div>
   </div>
 </template>
